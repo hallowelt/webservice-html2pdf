@@ -32,7 +32,7 @@
 		<maven.build.timestamp.format>yyyyMMdd'T'HHmmss'Z'</maven.build.timestamp.format>
 		<html2pdf.build-id>${maven.build.timestamp}</html2pdf.build-id>
 		<!-- 1.1.37 has issue #214: rowspan cells inside <thead> lose background/border, fixed in 1.1.74 -->
-		<openhtml.version>1.1.114</openhtml.version>
+		<openhtml.version>1.1.126</openhtml.version>
 		<!-- Spring Boot 4.2.0 uses Tomcat 11.0.27; pin to the latest 11.0.x patch release -->
 		<tomcat.version>11.0.29</tomcat.version>
 	</properties>
