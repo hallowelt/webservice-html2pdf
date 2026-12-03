@@ -231,6 +231,19 @@ or using the Docker image:
 docker run -p 8080:8080 -e APP_PATH=/BShtml2PDF webservice-htmlpdf
 ```
 
+## Upload limits
+Large documents (many images/attachments) are uploaded as a single multipart request. The limits can be configured with environment variables (or the matching `-D` system properties):
+
+| Environment variable | Property | Default |
+|---|---|---|
+| `APP_MULTIPART_MAX_FILE_SIZE` | `spring.servlet.multipart.max-file-size` | `50MB` |
+| `APP_MULTIPART_MAX_REQUEST_SIZE` | `spring.servlet.multipart.max-request-size` | `500MB` |
+| `APP_MULTIPART_MAX_PART_COUNT` | `server.tomcat.max-part-count` | `100` |
+| `APP_MULTIPART_MAX_PARAMETER_COUNT` | `server.tomcat.max-parameter-count` | `10000` |
+| `APP_MAX_SWALLOW_SIZE` | `server.tomcat.max-swallow-size` | `2MB` |
+
+Tomcat limits the number of multipart parts to the smaller of `max-part-count` and `max-parameter-count`. If an upload fails with `413` and `FileCountLimitExceededException` in the log (Spring reports it as `MaxUploadSizeExceededException`), raise both. A value of `-1` means unlimited.
+
 ## TODO
 * Implement proper support for custom fonts (e.g. from inline CSS)
 
