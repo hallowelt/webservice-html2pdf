@@ -523,6 +523,42 @@ public class MainController {
 			input.replaceWith(span);
 		}
 
+		// Images in table cells must not be wider than their column. Icons are left alone.
+		for (org.jsoup.nodes.Element img : doc.select("td img[width], th img[width]")) {
+			String style = img.attr("style").trim();
+			if (style.contains("max-width") || !img.attr("width").matches("[0-9]{3,4}")) {
+				continue;
+			}
+			if (!style.isEmpty() && !style.endsWith(";")) {
+				style += ";";
+			}
+			img.attr("style", style + "max-width:100%;");
+		}
+
+		// A fixed pixel width around an image would force the table wider than the page.
+		// Such a box may shrink instead.
+		for (org.jsoup.nodes.Element box : doc.select("td [style*=width], th [style*=width]")) {
+			if (box.tagName().matches("img|td|th|tr") || box.selectFirst("img") == null) {
+				continue;
+			}
+			box.attr("style", box.attr("style").replaceAll("(?i)(^|;)\\s*width\\s*:\\s*([0-9]{3,4})px", "$1max-width:$2px"));
+		}
+
+		// An image cannot be split across pages. Keep its table row together,
+		// otherwise empty cells remain at the bottom of the previous page.
+		for (org.jsoup.nodes.Element row : doc.select("tr:has(img)")) {
+			boolean onlyIcons = row.select("img").stream()
+					.allMatch(img -> img.attr("width").matches("[0-9]{1,2}"));
+			if (onlyIcons) {
+				continue;
+			}
+			String style = row.attr("style").trim();
+			if (!style.isEmpty() && !style.endsWith(";")) {
+				style += ";";
+			}
+			row.attr("style", style + "page-break-inside:avoid;");
+		}
+
 		// We need to rewrite generic font-family keywords and strip mso-* properties
 		// from inline CSS styles.
 		Elements styledElements = doc.select("[style]");

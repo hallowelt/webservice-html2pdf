@@ -174,6 +174,15 @@
 								</artifactItem>
 								<artifactItem>
 									<groupId>io.github.openhtmltopdf</groupId>
+									<artifactId>openhtmltopdf-core</artifactId>
+									<version>${openhtml.version}</version>
+									<classifier>sources</classifier>
+									<type>jar</type>
+									<outputDirectory>${project.build.directory}/generated-sources/openhtmltopdf</outputDirectory>
+									<includes>com/openhtmltopdf/render/BlockBox.java</includes>
+								</artifactItem>
+								<artifactItem>
+									<groupId>io.github.openhtmltopdf</groupId>
 									<artifactId>openhtmltopdf-svg-support</artifactId>
 									<version>${openhtml.version}</version>
 									<classifier>sources</classifier>
@@ -224,6 +233,17 @@
 									file="${project.build.directory}/generated-sources/openhtmltopdf/com/openhtmltopdf/svgsupport/SVGImageExtension.java"
 									token="public Bridge12Ctx(UserAgent userAgent, UserAgentCallback userAgentCallback) {"
 									value="@Override public BridgeContext createBridgeContext(org.apache.batik.anim.dom.SVGOMDocument document) { return SVGImageExtension.newBridge(document.isSVG12() ? &quot;1.2&quot; : &quot;1.1&quot;, getUserAgent(), uac); }&#10;        public Bridge12Ctx(UserAgent userAgent, UserAgentCallback userAgentCallback) {"
+									failOnNoReplacements="true" />
+								<!-- In tables, an image with a percentage max-width may shrink to its share of the table width -->
+								<replace
+									file="${project.build.directory}/generated-sources/openhtmltopdf/com/openhtmltopdf/render/BlockBox.java"
+									token="setMinMaxCalculated(true);"
+									value="if (isReplaced() &amp;&amp; hasPercentMaxWidth()) { Box box = getContainingBlock(); Box outer = null; int cols = 1; while (box != null) { if (box instanceof com.openhtmltopdf.newtable.TableBox &amp;&amp; box.getElement() != null &amp;&amp; &quot;table&quot;.equals(box.getElement().getNodeName())) { outer = box; cols *= Math.max(1, ((com.openhtmltopdf.newtable.TableBox) box).numEffCols()); } box = box.getParent() != null ? box.getParent() : box.getContainingBlock(); } if (outer != null &amp;&amp; outer.getContainingBlockWidth() > 0) { int share = outer.getContainingBlockWidth() * (cols > 4 ? 6 : 8) / 10 / cols; _minWidth = Math.min(_minWidth, share); getReplacedElement().detach(c); setReplacedElement(null); } } setMinMaxCalculated(true);"
+									failOnNoReplacements="true" />
+								<replace
+									file="${project.build.directory}/generated-sources/openhtmltopdf/com/openhtmltopdf/render/BlockBox.java"
+									token="private void calcMinMaxCSSMinMaxWidth("
+									value="private boolean hasPercentMaxWidth() { FSDerivedValue value = getStyle().valueByName(CSSName.MAX_WIDTH); return value instanceof LengthValue &amp;&amp; !value.hasAbsoluteUnit() &amp;&amp; value.asString().trim().endsWith(&quot;%&quot;); }&#10;&#10;    private void calcMinMaxCSSMinMaxWidth("
 									failOnNoReplacements="true" />
 							</target>
 						</configuration>
