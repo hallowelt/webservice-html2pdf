@@ -225,6 +225,11 @@
 									token="public Bridge12Ctx(UserAgent userAgent, UserAgentCallback userAgentCallback) {"
 									value="@Override public BridgeContext createBridgeContext(org.apache.batik.anim.dom.SVGOMDocument document) { return SVGImageExtension.newBridge(document.isSVG12() ? &quot;1.2&quot; : &quot;1.1&quot;, getUserAgent(), uac); }&#10;        public Bridge12Ctx(UserAgent userAgent, UserAgentCallback userAgentCallback) {"
 									failOnNoReplacements="true" />
+								<replace
+									file="${project.build.directory}/generated-sources/openhtmltopdf/com/openhtmltopdf/svgsupport/SVGImageExtension.java"
+									token="ctx.putBridge(new ImageBridge(uac));"
+									value="ctx.putBridge(new ImageBridge(uac)); ctx.putBridge(new com.hallowelt.mediawiki.services.html2pdf.SvgForeignObjectBridge()); ((org.apache.batik.bridge.UserAgentAdapter) ctx.getUserAgent()).addStdFeatures();"
+									failOnNoReplacements="true" />
 							</target>
 						</configuration>
 					</execution>

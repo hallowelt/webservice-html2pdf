@@ -196,6 +196,13 @@ public class MainController {
 
 	public MainController() {
 		org.apache.batik.util.ParsedURL.registerHandler(new SvgDataProtocolHandler());
+		SvgForeignObjectBridge.fontSetup = builder -> {
+			for (BaseFontMapping.FontInfo fi : BaseFontMapping.FONT_ENTRIES) {
+				SvgForeignObjectBridge.useFont(builder,
+					() -> BaseFontMapping.class.getResourceAsStream(fi.resourcePath),
+					fi.svgFamily, fi.weight, fi.style);
+			}
+		};
 		org.apache.batik.ext.awt.image.spi.ImageTagRegistry.getRegistry().register(new GifImageRegistryEntry());
 		String tempPath = System.getProperty("html2pdf.temp.dir");
 		if (tempPath == null) {
@@ -353,12 +360,22 @@ public class MainController {
 		File renderedFile = File.createTempFile("render-", ".pdf", tempPathFile);
 		try (FileOutputStream output = new FileOutputStream(renderedFile)) {
 			builder.toStream(output);
+			SvgForeignObjectBridge.takeLinksRecorded();
 			builder.run();
 		} catch (Exception e) {
 			Files.deleteIfExists(renderedFile.toPath());
 			throw e;
 		}
 		logger.debug("Done building PDF");
+
+		if (SvgForeignObjectBridge.takeLinksRecorded()) {
+			try {
+				SvgLinkPostProcessor.process(renderedFile);
+			} catch (Exception e) {
+				Files.deleteIfExists(renderedFile.toPath());
+				throw e;
+			}
+		}
 
 		if (accessible && hasFileAttachments(doc)) {
 			try {
